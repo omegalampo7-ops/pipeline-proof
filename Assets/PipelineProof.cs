@@ -1,10 +1,30 @@
 using UnityEngine;
-using UnityEngine.UI;
 #if UNITY_EDITOR
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
+
+public class PipelineProof : MonoBehaviour
+{
+    int clicks = 0;
+
+    void OnGUI()
+    {
+        var style = new GUIStyle(GUI.skin.label);
+        style.fontSize = 28;
+        style.alignment = TextAnchor.MiddleCenter;
+        style.normal.textColor = Color.white;
+        GUI.Label(new Rect(0f, 40f, Screen.width, 60f), "OMEGA SURVIVAL - pipeline proof", style);
+
+        var btnRect = new Rect(Screen.width / 2f - 160f, Screen.height - 170f, 320f, 90f);
+        if (GUI.Button(btnRect, "TAP ME (" + clicks + ")"))
+        {
+            clicks++;
+            Debug.Log("Button clicked - pipeline proof OK: " + clicks);
+        }
+    }
+}
 
 public static class Bootstrap
 {
@@ -17,51 +37,25 @@ public static class Bootstrap
         cam.backgroundColor = new Color(0.08f, 0.10f, 0.14f);
         camGo.tag = "MainCamera";
         camGo.transform.position = new Vector3(0f, 1f, -4f);
+        Object.DontDestroyOnLoad(camGo);
 
         var lightGo = new GameObject("Directional Light");
         var light = lightGo.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.1f;
         lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+        Object.DontDestroyOnLoad(lightGo);
 
         var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
         cube.name = "Cube";
         cube.transform.rotation = Quaternion.Euler(20f, 35f, 0f);
+        Object.DontDestroyOnLoad(cube);
 
-        var canvasGo = new GameObject("Canvas");
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvasGo.AddComponent<CanvasScaler>();
-        canvasGo.AddComponent<GraphicRaycaster>();
+        var proofGo = new GameObject("PipelineProof");
+        proofGo.AddComponent<PipelineProof>();
+        Object.DontDestroyOnLoad(proofGo);
 
-        var btnGo = new GameObject("Button");
-        btnGo.transform.SetParent(canvasGo.transform, false);
-        var img = btnGo.AddComponent<Image>();
-        img.color = new Color(0.16f, 0.45f, 0.90f, 1f);
-        var btn = btnGo.AddComponent<Button>();
-        var rt = btnGo.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.anchoredPosition = new Vector2(0f, 80f);
-        rt.sizeDelta = new Vector2(320f, 90f);
-
-        var labelGo = new GameObject("Label");
-        labelGo.transform.SetParent(btnGo.transform, false);
-        var txt = labelGo.AddComponent<Text>();
-        txt.text = "OMEGA SURVIVAL - pipeline proof";
-        txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = Color.white;
-        txt.fontSize = 26;
-        var lrt = labelGo.GetComponent<RectTransform>();
-        lrt.anchorMin = Vector2.zero;
-        lrt.anchorMax = Vector2.one;
-        lrt.offsetMin = Vector2.zero;
-        lrt.offsetMax = Vector2.zero;
-
-        btn.onClick.AddListener(() => Debug.Log("Button clicked - pipeline proof OK"));
-        Object.DontDestroyOnLoad(canvasGo);
-        Debug.Log("Bootstrap: camera + cube + button created");
+        Debug.Log("Bootstrap: camera + cube + OnGUI overlay created");
     }
 }
 
